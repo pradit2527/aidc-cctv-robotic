@@ -1,0 +1,11 @@
+{
+  "name": "anpr-webapp-css",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./static/src.css -o ./static/app.css --minify",
+    "watch:css": "tailwindcss -i ./static/src.css -o ./static/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

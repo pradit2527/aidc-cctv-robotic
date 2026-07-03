@@ -1,0 +1,17 @@
+{
+  "name": "cctv-log",
+  "version": "1.0.0",
+  "description": "ANPR license-plate collector for Tiandy camera -> PostgreSQL",
+  "main": "poll.js",
+  "scripts": {
+    "poll": "node poll.js",
+    "push": "node push-server.js",
+    "configure-push": "node configure-push.js",
+    "test-camera": "node test-camera.js",
+    "init-db": "node db/init.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "pg": "^8.13.1"
+  }
+}

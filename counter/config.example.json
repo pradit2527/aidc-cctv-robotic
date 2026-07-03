@@ -1,0 +1,16 @@
+{
+  "rtsp_url": "rtsp://USER:PASSWORD@CAMERA_IP:554/cam/realmonitor?channel=1&subtype=1",
+  "device_name": "aidc-lobby",
+  "model": "D:/yoloe/yolo26n.pt",
+  "conf": 0.35,
+  "imgsz": 640,
+  "snapshot_every_sec": 5,
+  "lines": [
+    { "name": "walkway", "label": "ທາງເດີນ",       "p1": [0.30, 0.98], "p2": [0.70, 0.66], "in_side": 1 },
+    { "name": "door",    "label": "ປະຕູ FUN LAB", "p1": [0.525, 0.44], "p2": [0.615, 0.42], "in_side": 1 }
+  ],
+  "db": {
+    "host": "localhost", "port": 5432, "database": "aidc_logs",
+    "user": "postgres", "password": "CHANGE_ME"
+  }
+}

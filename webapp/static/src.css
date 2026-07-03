@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-800;
+  }
+}
+
+/* คลาส component โทนภาครัฐ: พื้นขาว เส้นขอบเรียบ เงาบาง */
+@layer components {
+  .card {
+    @apply bg-white border border-slate-200 rounded-lg shadow-sm;
+  }
+  .field {
+    @apply bg-white border border-slate-300 text-slate-800 rounded-md px-3 py-2 text-sm outline-none
+           focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition;
+  }
+  .btn-primary {
+    @apply bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-md shadow-sm
+           hover:bg-blue-800 transition;
+  }
+  .btn-ghost {
+    @apply bg-white border border-slate-300 text-slate-700 font-medium px-4 py-2.5 rounded-md
+           hover:bg-slate-50 transition;
+  }
+  .pill {
+    @apply inline-block px-2.5 py-1 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-100;
+  }
+  .stat-ico {
+    @apply w-11 h-11 rounded-lg grid place-items-center text-lg shrink-0;
+  }
+  /* แถบเน้นหัวข้อ (เส้นแนวตั้งสีน้ำเงินหน้าหัวข้อ) */
+  .title-bar {
+    @apply inline-block w-1 h-5 rounded bg-blue-700 mr-2.5 align-middle;
+  }
+  /* แท็บนำทาง */
+  .tab {
+    @apply px-5 py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent
+           hover:text-slate-800 transition cursor-pointer inline-flex items-center gap-2;
+  }
+  .tab-active {
+    @apply text-blue-700 border-blue-700 font-semibold;
+  }
+  /* ตารางแบบมีเส้นตาราง (official grid) */
+  .gridtable th, .gridtable td {
+    @apply border-slate-200;
+  }
+  .gridtable thead th + th,
+  .gridtable tbody td + td {
+    @apply border-l;
+  }
+}
+
+/* ไฮไลต์แถวใหม่ที่เพิ่ง push เข้ามา (realtime) — โทนน้ำเงินอ่อน */
+@keyframes rowflash {
+  0% { background-color: rgba(37, 99, 235, 0.14); }
+  100% { background-color: transparent; }
+}
+.flash { animation: rowflash 2.2s ease-out; }
+
+@keyframes heroflash {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+  100% { box-shadow: 0 0 0 18px rgba(37, 99, 235, 0); }
+}
+.hero-flash { animation: heroflash 1s ease-out; }

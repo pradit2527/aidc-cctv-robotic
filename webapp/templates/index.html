@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ລະບົບບັນທຶກຂໍ້ມູນປ້າຍທະບຽນລົດ</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+</head>
+<body class="min-h-screen font-sans text-slate-800 antialiased">
+
+  <div class="h-1.5 bg-gradient-to-r from-[#12395e] via-amber-400 to-[#12395e]"></div>
+
+  <header class="bg-[#12395e] text-white border-b-4 border-amber-400 shadow-md">
+    <div class="max-w-6xl mx-auto px-5 py-4 flex items-center gap-4">
+      <div class="rounded-full bg-white grid place-items-center shrink-0 shadow ring-2 ring-amber-400/60" style="width:52px;height:52px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#12395e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/>
+          <path d="M4 17h16v-4H4z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-lg sm:text-xl font-bold leading-tight">ລະບົບບັນທຶກຂໍ້ມູນປ້າຍທະບຽນລົດ</h1>
+        <p class="text-blue-200 text-xs mt-0.5 truncate">ລະບົບຮັບຮູ້ປ້າຍທະບຽນອັດຕະໂນມັດ (ANPR) · ຈຸດກວດ 202.137.144.231</p>
+      </div>
+      <div class="ml-auto text-right shrink-0 hidden sm:block border-l border-white/15 pl-5">
+        <div class="flex items-center justify-end gap-2 text-sm">
+          <span class="relative flex h-2.5 w-2.5">
+            <span id="live_ring" class="absolute inline-flex h-full w-full rounded-full bg-emerald-400/70 animate-ping"></span>
+            <span id="live_dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
+          <span id="live_txt" class="text-blue-100">ກຳລັງເຊື່ອມຕໍ່…</span>
+        </div>
+        <div class="text-blue-200 text-xs mt-1"><span id="datestr">–</span> · <span id="clock">–</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-5 flex gap-1">
+      <button class="tab tab-active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 ພາບລວມ (Dashboard)</button>
+      <button class="tab" data-tab="records" onclick="switchTab('records')">📋 ລາຍການ (Records)</button>
+      <button class="tab" data-tab="people" onclick="switchTab('people')">👥 ນັບຄົນ (People)</button>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-5 py-6">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dashboard">
+
+      <!-- LIVE hero -->
+      <section id="hero" class="card border-l-4 border-l-blue-700 p-5 mb-5 flex items-center gap-5 flex-wrap bg-gradient-to-r from-white to-blue-50/40">
+        <img id="hero_img" onclick="openLightbox(heroId)" class="w-44 h-28 object-cover rounded-lg border border-slate-200 cursor-pointer hover:ring-2 hover:ring-blue-400 shrink-0 hidden" title="ກົດເບິ່ງຮູບໃຫຍ່" />
+        <div class="min-w-[200px]">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-500/70 animate-ping"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span class="text-emerald-600 text-[11px] font-semibold tracking-wide">ຮັບຂໍ້ມູນສົດ (REALTIME)</span>
+          </div>
+          <div class="text-slate-500 text-xs mb-1">ປ້າຍທະບຽນທີ່ກວດພົບຫຼ້າສຸດ</div>
+          <div id="hero_plate" class="text-4xl font-extrabold tracking-wide text-slate-900 leading-none">–</div>
+          <div id="hero_time" class="text-slate-500 text-sm mt-2">ລໍຖ້າຂໍ້ມູນຈາກກ້ອງ…</div>
+        </div>
+        <div class="ml-auto flex items-center gap-6 pl-6 border-l border-slate-200">
+          <img id="hero_plateimg" onclick="openLightbox(heroId)" class="h-16 rounded border border-slate-200 bg-slate-100 cursor-pointer hover:ring-2 hover:ring-blue-400 hidden" title="ກົດເບິ່ງຮູບໃຫຍ່" />
+          <div>
+            <div class="text-slate-500 text-[11px] mb-1.5">ສີປ້າຍ</div>
+            <div class="inline-flex items-center gap-2 text-sm text-slate-700">
+              <span id="hero_sw" class="w-4 h-4 rounded border border-slate-300 inline-block" style="background:#e5e7eb"></span>
+              <span id="hero_pcolor_txt">–</span>
+            </div>
+            <div class="text-slate-500 text-[11px] mb-1.5 mt-2.5">ປະເພດເຫດການ</div>
+            <div id="hero_event" class="pill">–</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <div class="card border-l-4 border-l-blue-600 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-blue-50 text-blue-700">📋</div>
+          <div><div class="text-slate-500 text-xs">ບັນທຶກທັງໝົດ</div><div class="text-2xl font-bold text-slate-900" id="s_total">–</div></div>
+        </div>
+        <div class="card border-l-4 border-l-emerald-500 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-emerald-50 text-emerald-700">📅</div>
+          <div><div class="text-slate-500 text-xs">ລົດເຂົ້າມື້ນີ້</div><div class="text-2xl font-bold text-slate-900" id="s_today">–</div></div>
+        </div>
+        <div class="card border-l-4 border-l-indigo-500 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-indigo-50 text-indigo-700">⏱️</div>
+          <div><div class="text-slate-500 text-xs">ຊົ່ວໂມງນີ້</div><div class="text-2xl font-bold text-slate-900" id="s_hour">–</div></div>
+        </div>
+        <div class="card border-l-4 border-l-amber-500 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-amber-50 text-amber-700">🚙</div>
+          <div><div class="text-slate-500 text-xs">ປ້າຍທີ່ບໍ່ຊ້ຳ</div><div class="text-2xl font-bold text-slate-900" id="s_plates">–</div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        <div class="card p-5 lg:col-span-2">
+          <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ຈຳນວນລົດຕໍ່ຊົ່ວໂມງ (ມື້ນີ້)</h3>
+          <div id="chart_hour"><div class="text-slate-400 text-sm py-10 text-center">ກຳລັງໂຫຼດ…</div></div>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ສັດສ່ວນສີປ້າຍ</h3>
+          <div id="chart_color" class="flex flex-col items-center"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        <div class="card p-5 lg:col-span-2">
+          <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ຈຳນວນລົດ 7 ມື້ຫຼ້າສຸດ</h3>
+          <div id="chart_day"></div>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ປ້າຍທະບຽນທີ່ພົບເລື້ອຍ</h3>
+          <div id="chart_top" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ລົດທີ່ກວດພົບຫຼ້າສຸດ</h3>
+        <div id="recent_list" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ============ RECORDS ============ -->
+    <section id="view-records" class="hidden">
+      <div class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center bg-slate-50/40">
+          <h2 class="font-semibold text-slate-700"><span class="title-bar"></span>ລາຍການບັນທຶກປ້າຍທະບຽນ</h2>
+        </div>
+        <div class="flex flex-wrap items-end gap-3 px-5 py-4 border-b border-slate-200 bg-slate-50/60">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs text-slate-600">ຄົ້ນຫາປ້າຍທະບຽນ</label>
+            <input id="f_plate" class="field min-w-[160px]" placeholder="ເຊັ່ນ ບຫ6419" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs text-slate-600">ຈາກວັນທີ</label>
+            <input id="f_start" type="datetime-local" class="field" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs text-slate-600">ຫາວັນທີ</label>
+            <input id="f_end" type="datetime-local" class="field" />
+          </div>
+          <button class="btn-primary" onclick="applyFilters()">ຄົ້ນຫາ</button>
+          <button class="btn-ghost" onclick="clearFilters()">ລ້າງເງື່ອນໄຂ</button>
+          <button class="btn-ghost ml-auto" onclick="loadRecords()">↻ ໂຫຼດຄືນ</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse gridtable">
+            <thead>
+              <tr class="text-left text-xs font-semibold text-slate-500 bg-slate-100 border-b-2 border-slate-200">
+                <th class="px-4 py-3 w-14">ລຳດັບ</th>
+                <th class="px-3 py-3 w-24">ຮູບ</th>
+                <th class="px-4 py-3 w-44">ວັນທີ / ເວລາ</th>
+                <th class="px-4 py-3">ປ້າຍທະບຽນ</th>
+                <th class="px-4 py-3 w-28">ສີປ້າຍ</th>
+                <th class="px-4 py-3 w-24">ສີລົດ</th>
+                <th class="px-4 py-3 w-40">ປະເພດເຫດການ</th>
+                <th class="px-4 py-3 w-20">ແຫຼ່ງ</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr><td class="px-4 py-12 text-center text-slate-400" colspan="8">ກຳລັງໂຫຼດ…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="flex items-center gap-3 px-5 py-3.5 text-xs text-slate-500 border-t border-slate-200 bg-slate-50/40">
+          <span id="count">–</span>
+          <div class="ml-auto flex gap-2 items-center">
+            <button id="prev" onclick="go(-1)" class="bg-white border border-slate-300 rounded-md px-3 py-1.5 hover:bg-slate-50 disabled:opacity-40 transition">‹ ກ່ອນໜ້າ</button>
+            <span id="pageinfo">–</span>
+            <button id="next" onclick="go(1)" class="bg-white border border-slate-300 rounded-md px-3 py-1.5 hover:bg-slate-50 disabled:opacity-40 transition">ຖັດໄປ ›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PEOPLE (ນັບຄົນ) ============ -->
+    <section id="view-people" class="hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <div class="card border-l-4 border-l-blue-600 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-blue-50 text-blue-700">👤</div>
+          <div><div class="text-slate-500 text-xs">ຢູ່ໃນພື້ນທີ່ຕອນນີ້</div><div class="text-2xl font-bold text-slate-900" id="p_occ">–</div></div>
+        </div>
+        <div class="card border-l-4 border-l-emerald-500 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-emerald-50 text-emerald-700">⬇️</div>
+          <div><div class="text-slate-500 text-xs">ຄົນເຂົ້າມື້ນີ້</div><div class="text-2xl font-bold text-slate-900" id="p_in">–</div></div>
+        </div>
+        <div class="card border-l-4 border-l-amber-500 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-amber-50 text-amber-700">⬆️</div>
+          <div><div class="text-slate-500 text-xs">ຄົນອອກມື້ນີ້</div><div class="text-2xl font-bold text-slate-900" id="p_out">–</div></div>
+        </div>
+        <div class="card border-l-4 border-l-slate-400 p-4 flex items-center gap-3">
+          <div class="stat-ico bg-slate-100 text-slate-600">Σ</div>
+          <div><div class="text-slate-500 text-xs">ຜ່ານທັງໝົດ (ສະສົມ)</div><div class="text-2xl font-bold text-slate-900" id="p_total">–</div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        <div class="card p-5 lg:col-span-2">
+          <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ພາບສົດ + ເສັ້ນນັບ
+            <span class="ml-2 text-[11px] font-normal text-emerald-600">● realtime</span></h3>
+          <img id="p_live" class="w-full rounded-lg border border-slate-200 bg-slate-100" alt="live" />
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ແຍກຕາມເສັ້ນ (ມື້ນີ້)</h3>
+          <div id="p_lines" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- ບັນທຶກການເດີນຜ່ານ (log) -->
+      <div class="card overflow-hidden mb-5">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center bg-slate-50/40">
+          <h3 class="font-semibold text-slate-700"><span class="title-bar"></span>ບັນທຶກການເດີນຜ່ານກ້ອງ (ວັນ–ເວລາ)</h3>
+          <select id="p_line_filter" class="field ml-auto text-xs py-1.5" onchange="loadPeople()">
+            <option value="">ທຸກຈຸດ</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse gridtable">
+            <thead>
+              <tr class="text-left text-xs font-semibold text-slate-500 bg-slate-100 border-b-2 border-slate-200">
+                <th class="px-4 py-3 w-16">ລຳດັບ</th>
+                <th class="px-4 py-3 w-40">ວັນທີ (ວ/ດ/ປ)</th>
+                <th class="px-4 py-3 w-32">ເວລາ</th>
+                <th class="px-4 py-3">ຈຸດ (ເສັ້ນ)</th>
+                <th class="px-4 py-3 w-32">ທິດທາງ</th>
+                <th class="px-4 py-3 w-20">ID</th>
+              </tr>
+            </thead>
+            <tbody id="p_log"><tr><td class="px-4 py-10 text-center text-slate-400" colspan="6">ກຳລັງໂຫຼດ…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 text-xs text-slate-500 border-t border-slate-200 bg-slate-50/40" id="p_log_count">–</div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="font-semibold text-slate-700 mb-4"><span class="title-bar"></span>ຄົນເຂົ້າ–ອອກ ຕໍ່ຊົ່ວໂມງ (ມື້ນີ້)</h3>
+        <div class="flex items-center gap-5 text-xs text-slate-500 mb-2">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#16a34a"></span>ເຂົ້າ (in)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#f59e0b"></span>ອອກ (out)</span>
+        </div>
+        <div id="p_chart"></div>
+      </div>
+    </section>
+
+    <p class="text-center text-xs text-slate-400 mt-6 pt-4 border-t border-slate-200">
+      ລະບົບບັນທຶກຂໍ້ມູນປ້າຍທະບຽນລົດ + ນັບຄົນ (ANPR + People Counting) · ແບບທັນເວລາ
+    </p>
+  </main>
+
+  <!-- Lightbox ດູຮູບໃຫຍ່ -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="closeLightbox(event)">
+    <div class="bg-white rounded-xl max-w-4xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50">
+        <div><span id="lb_plate" class="text-2xl font-bold text-slate-900 tracking-wide">–</span>
+          <span id="lb_time" class="text-slate-500 text-sm ml-3"></span></div>
+        <button onclick="closeLightbox()" class="text-slate-400 hover:text-slate-700 text-3xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 grid md:grid-cols-3 gap-4 max-h-[80vh] overflow-auto">
+        <div class="md:col-span-2">
+          <div class="text-xs text-slate-500 mb-1.5">ພາບເຕັມ (Snapshot)</div>
+          <img id="lb_full" class="w-full rounded-lg border border-slate-200 bg-slate-100" />
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 mb-1.5">ຮູບປ້າຍທະບຽນ</div>
+          <img id="lb_plateimg" class="w-full rounded-lg border border-slate-200 bg-slate-100" />
+          <div id="lb_info" class="mt-4 text-sm space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const PAGE = 50;
+let offset = 0, total = 0, seenIds = new Set(), curTab = 'dashboard', sumTimer = null;
+let heroId = null;
+const recCache = {};
+function remember(x){ if(x && x.id!=null) recCache[x.id]=x; return x; }
+
+function esc(s){return (s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function filterActive(){ return !!(f_plate.value.trim() || f_start.value || f_end.value); }
+
+/* ---------- Lightbox ---------- */
+function openLightbox(id){
+  const x = recCache[id]; if(!x) return;
+  lb_plate.textContent = x.license || '-';
+  lb_time.textContent = x.trigger_time || '';
+  const full = document.getElementById('lb_full'), pl = document.getElementById('lb_plateimg');
+  full.src = x.image_url || ''; full.style.display = x.image_url?'block':'none';
+  pl.src = x.plate_url || ''; pl.style.display = x.plate_url?'block':'none';
+  document.getElementById('lb_info').innerHTML =
+    `<div><span class="text-slate-500">ສີປ້າຍ:</span> <b>${esc(x.plate_color_label)}</b></div>
+     <div><span class="text-slate-500">ສີລົດ:</span> ${esc(x.car_color_label)}</div>
+     <div><span class="text-slate-500">ປະເພດ:</span> ${esc(x.event_label)}</div>
+     <div><span class="text-slate-500">ແຫຼ່ງທີ່ມາ:</span> ${esc(x.source)}</div>`;
+  document.getElementById('lightbox').classList.remove('hidden');
+}
+function closeLightbox(e){ if(!e || e.target.id==='lightbox') document.getElementById('lightbox').classList.add('hidden'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.getElementById('lightbox').classList.add('hidden'); });
+
+function thumbCell(x, w, h, url){
+  const src = url || x.plate_url;
+  if(src) return `<img src="${src}" loading="lazy" onclick="openLightbox(${x.id})" class="object-cover rounded border border-slate-200 cursor-pointer hover:ring-2 hover:ring-blue-400 transition" style="width:${w};height:${h}" title="ກົດເບິ່ງຮູບໃຫຍ່">`;
+  return `<div class="grid place-items-center rounded border border-slate-200 bg-slate-100 text-slate-300" style="width:${w};height:${h}">📷</div>`;
+}
+
+/* ---------- แท็บ ---------- */
+let peopleTimer = null;
+function switchTab(t){
+  curTab = t;
+  document.getElementById('view-dashboard').classList.toggle('hidden', t!=='dashboard');
+  document.getElementById('view-people').classList.toggle('hidden', t!=='people');
+  document.getElementById('view-records').classList.toggle('hidden', t!=='records');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('tab-active', b.dataset.tab===t));
+  location.hash = t;
+  if(peopleTimer){ clearInterval(peopleTimer); peopleTimer=null; }
+  if(t==='dashboard') loadSummary();
+  else if(t==='records') loadRecords();
+  else if(t==='people'){ loadPeople(); peopleTimer = setInterval(loadPeople, 3000); }
+}
+
+/* ---------- People (ນັບຄົນ) ---------- */
+function peopleHourChart(data){
+  const max = Math.max(1, ...data.map(d=>Math.max(d.in, d.out)));
+  const bars = data.map(d=>{
+    const hi = d.in/max*100, ho = d.out/max*100, lab = (d.hour%3===0)?String(d.hour).padStart(2,'0'):'';
+    return `<div class="flex-1 flex flex-col items-center justify-end min-w-0">
+      <div class="w-full flex items-end justify-center gap-[2px] h-36">
+        <div class="w-1/2 rounded-t" style="height:${hi}%;min-height:${d.in>0?'3px':'0'};background:#16a34a" title="${String(d.hour).padStart(2,'0')}:00 ເຂົ້າ ${d.in}"></div>
+        <div class="w-1/2 rounded-t" style="height:${ho}%;min-height:${d.out>0?'3px':'0'};background:#f59e0b" title="${String(d.hour).padStart(2,'0')}:00 ອອກ ${d.out}"></div>
+      </div>
+      <div class="text-[10px] text-slate-400 mt-1 text-center w-full">${lab}</div>
+    </div>`;
+  }).join('');
+  return `<div class="flex items-end gap-1">${bars}</div>`;
+}
+async function loadPeople(){
+  try{
+    const r = await (await fetch('/api/people')).json();
+    p_occ.textContent = r.occupancy.toLocaleString();
+    p_in.textContent = r.today_in.toLocaleString();
+    p_out.textContent = r.today_out.toLocaleString();
+    p_total.textContent = r.total_all.toLocaleString();
+    document.getElementById('p_lines').innerHTML = r.lines.map(l=>`
+      <div>
+        <div class="text-sm font-semibold text-slate-700 mb-1.5">${esc(l.label)}</div>
+        <div class="flex gap-2">
+          <div class="flex-1 rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2">
+            <div class="text-[11px] text-emerald-700">ເຂົ້າ</div><div class="text-xl font-bold text-emerald-700">${l.in}</div></div>
+          <div class="flex-1 rounded-lg bg-amber-50 border border-amber-100 px-3 py-2">
+            <div class="text-[11px] text-amber-700">ອອກ</div><div class="text-xl font-bold text-amber-700">${l.out}</div></div>
+        </div>
+      </div>`).join('') || '<div class="text-slate-400 text-sm">ຍັງບໍ່ມີເສັ້ນ</div>';
+    document.getElementById('p_chart').innerHTML = peopleHourChart(r.by_hour);
+    // เติมตัวเลือกตัวกรองจุด (ครั้งเดียว)
+    const sel = document.getElementById('p_line_filter');
+    if(sel.options.length <= 1 && r.lines.length){
+      r.lines.forEach(l=>{ const o=document.createElement('option'); o.value=l.name; o.textContent=l.label; sel.appendChild(o); });
+    }
+    const img = document.getElementById('p_live');
+    img.onerror = ()=>{ img.style.display='none'; };
+    img.onload = ()=>{ img.style.display='block'; };
+    img.src = '/people/live.jpg?t=' + Date.now();
+    loadPeopleLog();
+  }catch(e){ /* service อาจยังไม่รัน */ }
+}
+function fmtDMY(iso){ const p=(iso||'').split('-'); return p.length===3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso||'-'); }
+async function loadPeopleLog(){
+  try{
+    const line = document.getElementById('p_line_filter').value;
+    const r = await (await fetch('/api/people/events?limit=50'+(line?'&line='+encodeURIComponent(line):''))).json();
+    const tb = document.getElementById('p_log');
+    if(!r.rows.length){ tb.innerHTML='<tr><td class="px-4 py-10 text-center text-slate-400" colspan="6">ຍັງບໍ່ມີການເດີນຜ່ານ</td></tr>'; }
+    else{
+      tb.innerHTML = r.rows.map((x,i)=>{
+        const isIn = x.direction==='in';
+        const dir = isIn
+          ? '<span class="pill" style="background:#dcfce7;color:#15803d;border-color:#bbf7d0">⬇️ ເຂົ້າ</span>'
+          : '<span class="pill" style="background:#fef3c7;color:#b45309;border-color:#fde68a">⬆️ ອອກ</span>';
+        return `<tr class="border-b border-slate-100 even:bg-slate-50/60 hover:bg-blue-50/70 transition">
+          <td class="px-4 py-2.5 text-sm text-slate-500">${i+1}</td>
+          <td class="px-4 py-2.5 text-sm text-slate-700">${fmtDMY(x.date)}</td>
+          <td class="px-4 py-2.5 text-sm font-semibold text-slate-900">${esc(x.time)}</td>
+          <td class="px-4 py-2.5 text-sm text-slate-700">${esc(x.label)}</td>
+          <td class="px-4 py-2.5">${dir}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-500">#${x.track_id}</td>
+        </tr>`;
+      }).join('');
+    }
+    document.getElementById('p_log_count').textContent = `ສະແດງ ${r.rows.length} ລາຍການລ່າສຸດ`;
+  }catch(e){}
+}
+
+/* ---------- Dashboard ---------- */
+function fmtDate(iso){ const p=iso.split('-'); return p[2]+'/'+p[1]; }
+function barChart(data, {valueKey, labelKey, color='#2563eb', labelEvery=1, fmtLabel}){
+  const max = Math.max(1, ...data.map(d=>d[valueKey]));
+  const bars = data.map((d,i)=>{
+    const pct = d[valueKey]/max*100;
+    const lab = (i%labelEvery===0) ? (fmtLabel?fmtLabel(d):d[labelKey]) : '';
+    return `<div class="flex-1 flex flex-col items-center justify-end min-w-0">
+      <div class="w-full flex items-end justify-center h-36">
+        <div class="w-[70%] rounded-t transition hover:opacity-80" style="height:${pct}%;min-height:${d[valueKey]>0?'3px':'0'};background:${color}" title="${esc(String(fmtLabel?fmtLabel(d):d[labelKey]))} : ${d[valueKey]} ຄັນ"></div>
+      </div>
+      <div class="text-[10px] text-slate-400 mt-1 truncate w-full text-center">${lab}</div>
+    </div>`;
+  }).join('');
+  return `<div class="flex items-end gap-1">${bars}</div>`;
+}
+function donut(data){
+  const tot = data.reduce((s,d)=>s+d.count,0) || 1;
+  let cum = 0;
+  const segs = data.map(d=>{
+    const pct = d.count/tot*100;
+    const c = `<circle cx="18" cy="18" r="15.915" fill="none" stroke="${d.hex}" stroke-width="4.2" stroke-dasharray="${pct.toFixed(2)} ${(100-pct).toFixed(2)}" stroke-dashoffset="${(25 - cum).toFixed(2)}"></circle>`;
+    cum += pct; return c;
+  }).join('');
+  const legend = data.map(d=>`<div class="flex items-center gap-2 text-sm">
+    <span class="w-3 h-3 rounded-sm border border-slate-300 inline-block" style="background:${d.hex}"></span>
+    <span class="text-slate-700">${esc(d.label)}</span>
+    <span class="ml-auto text-slate-500">${d.count} (${(d.count/tot*100).toFixed(0)}%)</span></div>`).join('');
+  return `<svg viewBox="0 0 36 36" class="w-40 h-40"><circle cx="18" cy="18" r="15.915" fill="none" stroke="#f1f5f9" stroke-width="4.2"></circle>${segs}
+    <text x="18" y="17.5" text-anchor="middle" font-size="5" font-weight="700" fill="#0f172a">${tot}</text>
+    <text x="18" y="22" text-anchor="middle" font-size="2.6" fill="#64748b">ທັງໝົດ</text></svg>
+    <div class="w-full mt-4 space-y-1.5">${legend}</div>`;
+}
+function topPlates(data){
+  if(!data.length) return '<div class="text-slate-400 text-sm py-6 text-center">ຍັງບໍ່ມີຂໍ້ມູນ</div>';
+  const max = Math.max(1, ...data.map(d=>d.count));
+  return data.map(d=>`<div class="flex items-center gap-3">
+    <div class="w-20 font-bold text-slate-800 tracking-wide shrink-0">${esc(d.license)}</div>
+    <div class="flex-1 bg-slate-100 rounded h-5 overflow-hidden"><div class="bg-blue-600 h-5 rounded" style="width:${d.count/max*100}%"></div></div>
+    <div class="w-8 text-right text-slate-500 text-sm shrink-0">${d.count}</div></div>`).join('');
+}
+function recentCards(data){
+  if(!data.length) return '<div class="text-slate-400 text-sm col-span-4 py-6 text-center">ຍັງບໍ່ມີຂໍ້ມູນ</div>';
+  return data.map(x=>{ remember(x); return `<div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
+    ${x.thumb_url ? `<img src="${x.thumb_url}" loading="lazy" onclick="openLightbox(${x.id})" class="w-full h-24 object-cover cursor-pointer hover:opacity-90" title="ກົດເບິ່ງຮູບໃຫຍ່">`
+                  : `<div class="w-full h-24 grid place-items-center bg-slate-100 text-slate-300 text-2xl">📷</div>`}
+    <div class="p-2.5">
+      <div class="text-base font-bold text-slate-900 tracking-wide">${esc(x.license)||'-'}</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">${esc(x.trigger_time)||''}</div>
+    </div></div>`; }).join('');
+}
+async function loadSummary(){
+  try{
+    const r = await (await fetch('/api/summary')).json();
+    s_total.textContent = r.total.toLocaleString();
+    s_today.textContent = r.today.toLocaleString();
+    s_hour.textContent = r.this_hour.toLocaleString();
+    s_plates.textContent = r.distinct_plates.toLocaleString();
+    document.getElementById('chart_hour').innerHTML = barChart(r.by_hour, {valueKey:'count', labelKey:'hour', color:'#2563eb', labelEvery:3, fmtLabel:d=>String(d.hour).padStart(2,'0')});
+    document.getElementById('chart_day').innerHTML = barChart(r.by_day, {valueKey:'count', labelKey:'date', color:'#0ea5e9', labelEvery:1, fmtLabel:d=>fmtDate(d.date)});
+    document.getElementById('chart_color').innerHTML = donut(r.by_color);
+    document.getElementById('chart_top').innerHTML = topPlates(r.top_plates);
+    document.getElementById('recent_list').innerHTML = recentCards(r.recent);
+    if(r.recent && r.recent.length && !filterActive()) updateHero(r.recent[0], false);
+  }catch(e){ console.log('summary error', e); }
+}
+function scheduleSummary(){ if(sumTimer) return; sumTimer=setTimeout(()=>{ sumTimer=null; if(curTab==='dashboard') loadSummary(); }, 2000); }
+
+/* ---------- Records ---------- */
+function qs(){
+  const p = new URLSearchParams();
+  const plate = f_plate.value.trim(), s = f_start.value, e = f_end.value;
+  if(plate) p.set('plate', plate);
+  if(s) p.set('start', s.replace('T',' ')+':00');
+  if(e) p.set('end', e.replace('T',' ')+':59');
+  p.set('limit', PAGE); p.set('offset', offset);
+  return p.toString();
+}
+function rowHtml(x, n, flash){
+  remember(x);
+  return `<tr data-id="${x.id}" class="border-b border-slate-100 even:bg-slate-50/60 hover:bg-blue-50/70 transition ${flash?'flash':''}">
+    <td class="px-4 py-2.5 text-sm text-slate-500 num">${n}</td>
+    <td class="px-3 py-2.5">${thumbCell(x, '80px', '44px')}</td>
+    <td class="px-4 py-2.5 text-sm text-slate-700">${esc(x.trigger_time)||'-'}</td>
+    <td class="px-4 py-2.5"><span class="text-lg font-bold tracking-wide text-slate-900">${esc(x.license)||'-'}</span></td>
+    <td class="px-4 py-2.5 text-sm text-slate-700"><span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 rounded border border-slate-300" style="background:${x.plate_color_hex}"></span>${esc(x.plate_color_label)}</span></td>
+    <td class="px-4 py-2.5 text-sm text-slate-700">${esc(x.car_color_label)}</td>
+    <td class="px-4 py-2.5"><span class="pill">${esc(x.event_label)}</span></td>
+    <td class="px-4 py-2.5 text-xs text-slate-500">${esc(x.source)||'-'}</td>
+  </tr>`;
+}
+async function loadRecords(){
+  try{
+    const r = await (await fetch('/api/records?'+qs())).json();
+    total = r.total; seenIds = new Set(r.rows.map(x=>x.id));
+    const tb = document.getElementById('tbody');
+    if(!r.rows.length){ tb.innerHTML = '<tr><td class="px-4 py-12 text-center text-slate-400" colspan="8">ບໍ່ພົບຂໍ້ມູນ</td></tr>'; }
+    else{ tb.innerHTML = r.rows.map((x,i)=>rowHtml(x, offset+i+1, false)).join(''); }
+    document.getElementById('count').textContent = `ພົບ ${total.toLocaleString()} ລາຍການ`;
+    const page = Math.floor(offset/PAGE)+1, pages = Math.max(Math.ceil(total/PAGE),1);
+    document.getElementById('pageinfo').textContent = `ໜ້າ ${page}/${pages}`;
+    document.getElementById('prev').disabled = offset<=0;
+    document.getElementById('next').disabled = offset+PAGE>=total;
+  }catch(e){ document.getElementById('tbody').innerHTML='<tr><td class="px-4 py-12 text-center text-slate-400" colspan="8">ເຊື່ອມຕໍ່ຖານຂໍ້ມູນບໍ່ໄດ້</td></tr>'; }
+}
+function applyFilters(){ offset=0; loadRecords(); }
+function clearFilters(){ f_plate.value=''; f_start.value=''; f_end.value=''; offset=0; loadRecords(); }
+function go(d){ offset=Math.max(0, offset+d*PAGE); loadRecords(); }
+
+/* ---------- Hero + realtime ---------- */
+function updateHero(x, flash=true){
+  remember(x); heroId = x.id;
+  hero_plate.textContent = x.license || '–';
+  hero_time.textContent = x.trigger_time || '';
+  hero_sw.style.background = x.plate_color_hex || '#e5e7eb';
+  hero_pcolor_txt.textContent = x.plate_color_label || '–';
+  hero_event.textContent = x.event_label || '–';
+  const himg = document.getElementById('hero_img'), hpl = document.getElementById('hero_plateimg');
+  if(x.thumb_url){ himg.src=x.thumb_url; himg.classList.remove('hidden'); } else himg.classList.add('hidden');
+  if(x.plate_url){ hpl.src=x.plate_url; hpl.classList.remove('hidden'); } else hpl.classList.add('hidden');
+  if(flash){ const h=document.getElementById('hero'); h.classList.remove('hero-flash'); void h.offsetWidth; h.classList.add('hero-flash'); }
+}
+function onNewPlate(x){
+  if(seenIds.has(x.id)) return;
+  seenIds.add(x.id); remember(x);
+  updateHero(x);
+  const tb = document.getElementById('tbody');
+  if(offset===0 && !filterActive() && tb){
+    if(tb.querySelector('td[colspan]')) tb.innerHTML='';
+    tb.insertAdjacentHTML('afterbegin', rowHtml(x, 0, true));
+    tb.querySelectorAll('tr').forEach((tr,i)=>{ const c=tr.querySelector('.num'); if(c) c.textContent=i+1; });
+    const rows = tb.querySelectorAll('tr'); if(rows.length>PAGE) rows[rows.length-1].remove();
+    total += 1; document.getElementById('count').textContent = `ພົບ ${total.toLocaleString()} ລາຍການ`;
+  }
+  scheduleSummary();
+}
+function setLive(on){
+  live_dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 ' + (on?'bg-emerald-400':'bg-slate-400');
+  live_ring.className = 'absolute inline-flex h-full w-full rounded-full ' + (on?'bg-emerald-400/70 animate-ping':'bg-transparent');
+  live_txt.textContent = on ? 'ລະບົບອອນລາຍ (ທັນເວລາ)' : 'ຂາດການເຊື່ອມຕໍ່…';
+}
+let es=null;
+function startStream(){
+  if(es) es.close();
+  es = new EventSource('/api/stream');
+  es.addEventListener('plate', e=>{ try{ onNewPlate(JSON.parse(e.data)); }catch(_){}});
+  es.onopen = ()=> setLive(true);
+  es.onerror = ()=> setLive(false);
+}
+const LAO_MONTHS = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
+function pad2(n){ return (n<10?'0':'')+n; }
+function tickClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = pad2(now.getHours())+':'+pad2(now.getMinutes())+':'+pad2(now.getSeconds());
+  document.getElementById('datestr').textContent = now.getDate()+' '+LAO_MONTHS[now.getMonth()]+' '+now.getFullYear();
+}
+setInterval(tickClock, 1000); tickClock();
+const _h = (location.hash||'').replace('#','');
+switchTab(['dashboard','people','records'].includes(_h) ? _h : 'dashboard');
+loadRecords();
+startStream();
+</script>
+</body>
+</html>

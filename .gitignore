@@ -1,0 +1,21 @@
+# deps / build
+node_modules/
+webapp/venv/
+venv/
+**/__pycache__/
+*.pyc
+
+# secrets & local config (มีรหัสผ่าน)
+.env
+counter/config.json
+
+# runtime data / large files
+raw/
+images/
+counter/live.jpg
+counter/live_tmp.jpg
+counter/preview.jpg
+*.log
+
+# editor / harness
+.claude/
